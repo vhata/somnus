@@ -1,0 +1,42 @@
+{
+ "metadata": {
+  "identifier": "popeye_shuteye_popeye",
+  "title": "Shuteye Popeye",
+  "mediatype": "movies"
+ },
+ "files": [
+  {
+   "name": "__ia_thumb.jpg",
+   "format": "Item Tile",
+   "source": "original"
+  },
+  {
+   "name": "popeye_shuteye_popeye.gif",
+   "format": "Animated GIF",
+   "source": "derivative"
+  },
+  {
+   "name": "popeye_shuteye_popeye.thumbs/popeye_shuteye_popeye_000001.jpg",
+   "format": "Thumbnail",
+   "source": "derivative"
+  },
+  {
+   "name": "popeye_shuteye_popeye.mpeg",
+   "format": "MPEG2",
+   "length": "382.05",
+   "source": "original"
+  },
+  {
+   "name": "popeye_shuteye_popeye.ogv",
+   "format": "Ogg Video",
+   "length": "382.05",
+   "source": "derivative"
+  },
+  {
+   "name": "popeye_shuteye_popeye_512kb.mp4",
+   "format": "512Kb MPEG4",
+   "length": "382.05",
+   "source": "derivative"
+  }
+ ]
+}

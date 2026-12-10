@@ -1,0 +1,69 @@
+{
+ "metadata": {
+  "identifier": "adventures_holmes",
+  "title": "The Adventures of Sherlock Holmes",
+  "mediatype": "audio"
+ },
+ "files": [
+  {
+   "name": "Adventures of Sherlock Holmes_librivox.m4b",
+   "format": "Audiobook",
+   "source": "original"
+  },
+  {
+   "name": "Adventures_of_Sherlock_Holmes_1003.pdf",
+   "format": "Text PDF",
+   "source": "original"
+  },
+  {
+   "name": "Adventures_of_Sherlock_Holmes_1003_abbyy.gz",
+   "format": "Abbyy GZ",
+   "source": "derivative"
+  },
+  {
+   "name": "adventureholmes_03_doyle_64kb.mp3",
+   "format": "64Kbps MP3",
+   "length": "45:19",
+   "title": "03 - A Case of Identity",
+   "source": "derivative"
+  },
+  {
+   "name": "adventureholmes_03_doyle.mp3",
+   "format": "VBR MP3",
+   "length": "2719.62",
+   "title": "03 - A Case of Identity",
+   "track": "3/12",
+   "source": "original"
+  },
+  {
+   "name": "adventureholmes_02_doyle_64kb.mp3",
+   "format": "64Kbps MP3",
+   "length": "59:06",
+   "title": "02 - The Red-Headed League",
+   "source": "derivative"
+  },
+  {
+   "name": "adventureholmes_02_doyle.mp3",
+   "format": "VBR MP3",
+   "length": "3546.64",
+   "title": "02 - The Red-Headed League",
+   "track": "2/12",
+   "source": "original"
+  },
+  {
+   "name": "adventureholmes_01_doyle_64kb.mp3",
+   "format": "64Kbps MP3",
+   "length": "65:06",
+   "title": "01 - A Scandal in Bohemia",
+   "source": "derivative"
+  },
+  {
+   "name": "adventureholmes_01_doyle.mp3",
+   "format": "VBR MP3",
+   "length": "3906.74",
+   "title": "01 - A Scandal in Bohemia",
+   "track": "1/12",
+   "source": "original"
+  }
+ ]
+}

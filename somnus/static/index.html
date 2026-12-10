@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Somnus</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body data-screen="start">
+
+<main id="start">
+  <h1>Somnus</h1>
+  <p>How awake are you?</p>
+  <div id="choices"></div>
+  <p id="status" role="status"></p>
+</main>
+
+<main id="player">
+  <video id="video" playsinline></video>
+  <div id="now">
+    <p id="stage"></p>
+    <p id="title"></p>
+    <a id="credit" target="_blank" rel="noopener"></a>
+  </div>
+  <nav id="controls">
+    <button id="skip" type="button">Not this</button>
+    <button id="sleepier" type="button">Sleepier</button>
+    <button id="stop" type="button">Stop</button>
+  </nav>
+</main>
+
+<main id="end">
+  <p>Goodnight.</p>
+</main>
+
+<audio id="audio" preload="auto"></audio>
+<script src="/app.js"></script>
+</body>
+</html>

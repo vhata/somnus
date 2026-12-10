@@ -1,0 +1,60 @@
+{
+ "metadata": {
+  "identifier": "Sleepfor1950",
+  "title": "Sleep for Health",
+  "mediatype": "movies"
+ },
+ "files": [
+  {
+   "name": "Sleepfor1950.asr.js",
+   "format": "Unknown",
+   "source": "original"
+  },
+  {
+   "name": "Sleepfor1950.asr.srt",
+   "format": "SubRip",
+   "source": "original"
+  },
+  {
+   "name": "Sleepfor1950.asr.vtt",
+   "format": "Web Video Text Tracks",
+   "source": "derivative"
+  },
+  {
+   "name": "Sleepfor1950.mp3",
+   "format": "MP3",
+   "length": "10:43",
+   "source": "derivative"
+  },
+  {
+   "name": "Sleepfor1950.mp4",
+   "format": "h.264",
+   "length": "644.28",
+   "source": "derivative"
+  },
+  {
+   "name": "Sleepfor1950.mpeg",
+   "format": "MPEG2",
+   "length": "644.24",
+   "source": "original"
+  },
+  {
+   "name": "Sleepfor1950.ogv",
+   "format": "Ogg Video",
+   "length": "644.27",
+   "source": "derivative"
+  },
+  {
+   "name": "Sleepfor1950_512kb.mp4",
+   "format": "512Kb MPEG4",
+   "length": "644.27",
+   "source": "derivative"
+  },
+  {
+   "name": "Sleepfor1950_edit.mp4",
+   "format": "HiRes MPEG4",
+   "length": "644.21",
+   "source": "original"
+  }
+ ]
+}

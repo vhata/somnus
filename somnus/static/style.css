@@ -1,0 +1,111 @@
+/* Warm, low and dark. Nothing here should wake anyone up. */
+:root {
+  --bg: #0a0705;
+  --text: #b98a5a;
+  --faint: #6b4d32;
+  --edge: #2a1d12;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 18px/1.5 Georgia, "Iowan Old Style", serif;
+  transition: background 4s, color 4s;
+}
+
+main {
+  display: none;
+  min-height: 100%;
+  padding: 24px 16px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+
+body[data-screen="start"] #start,
+body[data-screen="player"] #player,
+body[data-screen="end"] #end { display: flex; }
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: normal;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+p { margin: 0; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+button:hover, button:focus-visible { border-color: var(--faint); outline: none; }
+
+#choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 320px);
+}
+
+#choices button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 18px 20px;
+  font-size: 1.15rem;
+}
+
+#choices small { color: var(--faint); font-size: 0.8rem; }
+
+#status { min-height: 1.5em; color: var(--faint); font-size: 0.9rem; }
+
+/* Old film is mostly grey already; this takes the blue out of what is left. */
+#video {
+  display: none;
+  width: min(100%, 900px);
+  max-height: 68vh;
+  background: #000;
+  border-radius: 6px;
+  filter: sepia(0.35) brightness(0.75);
+}
+
+body.has-video #video { display: block; }
+
+#now { max-width: 640px; }
+#stage {
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+#credit { font-size: 0.8rem; color: var(--faint); }
+
+#controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#controls button { font-size: 0.9rem; padding: 8px 16px; color: var(--faint); }
+
+/* Audio stages: a black screen. A tap brings the controls back for a moment. */
+body.dim { background: #000; color: #1c130b; }
+body.dim #now, body.dim #controls { opacity: 0; transition: opacity 2s; }
+body.dim #controls { pointer-events: none; }
+body.dim.awake { color: var(--faint); }
+body.dim.awake #now, body.dim.awake #controls { opacity: 1; transition: opacity 0.3s; }
+body.dim.awake #controls { pointer-events: auto; }
+
+body[data-screen="end"] { background: #000; color: #2a1d12; }

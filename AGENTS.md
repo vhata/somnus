@@ -89,7 +89,21 @@ starts where you stopped, not where you started.
   (`"644.28"`) and sometimes clock time (`"65:06"`); `title` can be a list. One
   item usually holds the same audio in several formats, so pick one format and
   stick to it or chapters repeat. `somnus/archive.py` handles all three.
-- **SomaFM streams could not be reached from the agent's shell** (curl returned
-  nothing on 2026-12-10, while `somafm.com` itself answered). The stream URL comes
-  from their own playlist file. It has not been heard playing; the page falls back
-  to brown noise if it does not start within 25 seconds.
+- **SomaFM refuses clients that do not look like browsers.** curl with its own
+  user agent gets an empty reply; with a browser user agent it gets `200
+  audio/mpeg`. Headless Chrome's default user agent is refused as well, so a
+  headless run falls through to brown noise in Drift unless `--user-agent` is
+  set. Nobody has yet listened to the stream through the page.
+
+### What we know about checking the page without making a sound
+
+- Run the server on a spare port with `SOMNUS_HOME` pointing at a scratch
+  directory, then drive it with headless Chrome: `--headless=new --mute-audio
+  --autoplay-policy=no-user-gesture-required --user-data-dir=<scratch>
+  --virtual-time-budget=<ms> --dump-dom 'http://127.0.0.1:<port>/?buzz=buzzy&speed=120'`.
+  `--screenshot=<file>` in place of `--dump-dom` gives a picture. At `speed=120`
+  a "buzzy" session reaches Settle after 5 s, Drift after 12.5 s and the end
+  after 22.5 s.
+- `--virtual-time-budget` never returns while an endless stream is loading. With
+  a browser user agent set, do not let a virtual-time run reach Drift; kill it by
+  matching its `--user-data-dir`.
