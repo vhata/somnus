@@ -1,0 +1,31 @@
+[project]
+name = "somnus"
+version = "0.1.0"
+description = "A wind-down player that steps down in stimulation until you are asleep."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+somnus = "somnus.cli:main"
+
+[dependency-groups]
+dev = ["mypy>=1.11", "pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+files = ["somnus"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

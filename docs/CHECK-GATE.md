@@ -1,30 +1,37 @@
-# Choose and implement the check gate
+# The check gate
 
-The stack has not been selected yet. Choose it from the user's product brief and
-the existing repository, then supply the appropriate commands as part of startup.
-A reasonable reversible stack choice is delegated work, not a preference question
-to hand back to the user.
+The gate is `make check`. It must pass before every commit.
 
-1. Inspect existing build files, dependencies and tests. Reuse a stack already in
-   place unless the task requires a change. For an empty project, select a stack
-   suited to the requested product and record the choice in `docs/DECISIONS.md` if
-   installed, otherwise in the resident instructions.
-2. Add one command that runs the project's formatting checks, lint, type checks
-   where applicable and meaningful tests. Name it `check` using the chosen build
-   tool or a small local script, and make every failed check produce a nonzero exit.
-3. Order cheap checks before expensive ones. Keep dependencies in the project's
-   environment and follow the user's environment instructions. Do not install
-   unrelated tooling merely to reproduce a template.
-4. Replace these deferred instructions with the actual command and its scope, and
-   record the command in the resident file. Explain any important behavior that
-   automated checks cannot judge; `docs/OBSERVABILITY.md` covers that distinction.
-5. Add real tests with the first useful behavior. Demonstrate a real failure that
-   makes the gate fail, restore the working version and rerun it successfully.
+The stack is Python (standard library only at runtime) with a vanilla JavaScript
+page, managed with `uv`. The reasons are in `docs/DECISIONS.md`.
 
-An empty project does not yet have an application test suite. Validate setup files
-with the checks relevant to them, record what is still absent, and establish the
-full gate with the first behavior. Do not create dummy passing tests or ignore
-failures to make an incomplete gate look finished.
+## What it runs, in order
 
-These instructions are tracked so a clone can complete setup without local
-`.scaffold/` metadata or access to the kit that produced them.
+1. `uv run ruff format --check .` — formatting.
+2. `uv run ruff check .` — lint.
+3. `uv run mypy` — strict type checking of the `somnus` package.
+4. `node --check somnus/static/app.js` — the page script parses.
+5. `uv run pytest -q` — the tests.
+
+Each step stops the run with a nonzero exit if it fails. `make format` applies
+the formatter and the safe lint fixes.
+
+`uv` creates and owns `.venv/` inside the project. Do not install the development
+tools anywhere else.
+
+## What it covers
+
+Everything in Python: the Internet Archive client, the sources, the planner, the
+state file, the noise generator, the HTTP routes and the event handling. Tests run
+against recorded Internet Archive responses in `tests/fixtures/` and never touch
+the network.
+
+## What it cannot see
+
+- **The page in a browser.** `node --check` only proves `app.js` parses. Whether
+  playback starts, stages change over and the fade works is checked by hand or by a
+  headless run, and how it looks and feels at 1am is a human judgement. Record
+  those in `docs/FEEDBACK-LOG.md`.
+- **Whether the content is any good for falling asleep.** No test can say.
+- **Live upstreams.** The Internet Archive and SomaFM may change or be down. The
+  tests prove the fallbacks, not the upstreams.

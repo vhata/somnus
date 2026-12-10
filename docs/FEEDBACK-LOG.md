@@ -11,55 +11,45 @@ do not stop and wait — write what needs looking at under **Pending review**, o
 
 ## Protocol
 
-The same every round, so rounds can be compared.
+The same every round, so rounds can be compared. One round is one night.
 
-1. <What the reviewer is shown, in order. Name the specific artefacts: these five
-   scenarios, these three screens, these ten generated outputs.>
-2. <What is hidden from them, and why. Anything that would tell them the answer:
-   labels, the chart, the previous version, which one is new.>
-3. <What they are asked. The exact questions, with any scale spelled out — "how
-   annoying, 1-5" only composes across rounds if 3 means the same thing each time.>
-4. <When the key is revealed, and what happens after: a second pass with the
-   labels on, a discussion, nothing.>
+1. The reviewer runs `uv run somnus` at their real bedtime, picks the answer that
+   matches how they feel, and uses it as intended. No reading the plan first.
+2. Nothing is hidden. The reviewer is the user and the point is the real
+   experience.
+3. The next day they answer, per stage they were awake for:
+   - What played, as far as they remember.
+   - Did it hold attention too much, too little, or about right? Scale: 1 = kept
+     me awake, 3 = about right, 5 = so dull I reached for something else.
+   - Anything that jolted them: a volume jump, a bright screen, a hard cut.
+   - Roughly which stage they fell asleep in, if they know.
+4. The agent compares the answers with the history in the state file (what was
+   started, skipped and how far the book got) and records both.
 
 ## Pending review
 
-<What is waiting for a human right now. Delete each line as it is covered by a
-round. If this list is long, that is a signal about review cadence, not about the
-work.>
-
-- <artefact or question> — <what to pay attention to.> <`TODO.md` id, if there is one.>
+- The whole first version — pacing of the three stages, whether Prelinger films
+  and cartoons are the right kind of dull, whether the dimmed screen is dark
+  enough, whether the Drift fade is too fast or slow. `first-night-review`
+- Playback on a phone with the screen locked. `phone-playback`
 
 ## Rounds
 
-### `<YYYY-MM-DD>`: `<reviewer>`
+No review rounds yet.
 
-<Conditions: anything that might explain a result. Which build, what they were
-doing, how long they sat with it, anything that went wrong.>
+Format for a round:
 
-| `<item>` | `<what they noticed>` | `<what was actually there>` | `<their words>` | `<rating>` | Notes |
+```
+### <YYYY-MM-DD>: <reviewer>
+
+<Conditions: which answer they picked, which device, anything that went wrong.>
+
+| Stage | What played | Attention (1-5) | Jolts | Their words | Notes |
 |---|---|---|---|---|---|
-| | | | | | |
 
-**Overall:** <their summary, in their words rather than yours. Verbatim is worth
-more than paraphrase — the phrasing often carries the finding.>
+**Overall:** <their summary, verbatim where possible.>
 
-**Findings raised:** <`TODO.md` ids opened from this round.>
+**Findings raised:** <TODO.md ids opened from this round.>
 
-**Changes made as a result:** <file: old -> new, and why. "None" is a legitimate and
-useful entry.>
-
----
-
-### `<YYYY-MM-DD>`: `<reviewer>`
-
-| `<item>` | `<what they noticed>` | `<what was actually there>` | `<their words>` | `<rating>` | Notes |
-|---|---|---|---|---|---|
-| | | | | | |
-
-**Overall:**
-
-**Findings raised:**
-
-**Changes made as a result:**
--
+**Changes made as a result:** <file: old -> new, and why. "None" is legitimate.>
+```

@@ -5,14 +5,20 @@ requirements. Complete the scaffold from the user's product brief and the
 repository, then continue the requested work. This is the repository's local
 workflow; coordinating work or review does not require another workflow package.
 
-## This project: `<name>`
+## This project: Somnus
 
-<One paragraph: what this is, who uses it, what it talks to. Enough that someone who
-has never opened the repo knows what they are looking at.>
+Somnus is a wind-down player for one person at bedtime: tired, mind still busy,
+wanting to be led to sleep without making choices. One tap says how awake they
+are, and a local web page plays a sequence that steps down in stimulation: short
+old films and cartoons, then a serial audiobook on a black screen, then ambient
+sound fading to silence. A small Python server on the user's laptop plans each
+session and remembers history; the page plays it on the laptop or on a phone on
+the same network. Content comes from the Internet Archive and SomaFM, with
+locally generated brown noise as the fallback.
 
 Read these first:
 
-- `docs/CHECK-GATE.md` — choose and apply the gate commands during startup.
+- `docs/CHECK-GATE.md` — what the gate runs and what it cannot see.
 - `TODO.md` — open work, and what blocks each item. Before you stop to ask a
   question, check whether it belongs here instead: write the entry with its
   `Blocked by:` line and carry on with something in **Ready**.
@@ -33,24 +39,27 @@ Read these first:
   it, and build. Do not turn it into a preference questionnaire or confirmation.
 - **Ask only for a fact or authority you need to proceed correctly.** First inspect
   the repository and available evidence. An unknown preference with a reasonable,
-  reversible default is not a blocker. Record a real blocker in `TODO.md` if it is
-  installed, otherwise here, and continue independent work.
+  reversible default is not a blocker. Record a real blocker in `TODO.md` and
+  continue independent work.
 - **Local implementation, checks and commits are authorized by the task.** Follow
-  existing repository rules. Continue any setup commit made by the installer;
-  `docs/STARTUP.md` also covers projects with no commits. Publishing, deploying,
-  merging into an existing main
+  existing repository rules. Publishing, deploying, merging into an existing main
   branch, spending money and destructive operations need explicit authorization
   unless already granted. User instructions override these defaults.
-- **The gate is `<command>`.** It must pass before <push / commit / handing back>.
-  <Fill this from the installed recipe or existing checks during startup. The
-  startup guide explains validation for setup changes before application tests exist.>
+- **The gate is `make check`.** It must pass before every commit. It runs ruff
+  (format and lint), mypy, a syntax check of the page script and pytest; see
+  `docs/CHECK-GATE.md`.
 - **Evidence before claims.** Run the check and read its output before saying
-  something works. Say plainly what was not verified, especially <the part of this
-  project a machine cannot judge — how it looks, how it sounds, whether the wording
-  is right. If everything here is machine-checkable, say that instead.>
-- **Tests with behaviour changes; test-first for bug fixes.** <Or your own rule. If
-  you do not want tests, say so explicitly — an agent that has not been told will
-  write them, or feel bad about not writing them, and either way it will ask.>
+  something works. Say plainly what was not verified, especially anything that
+  happens in a browser or a speaker: whether playback starts, how the page looks in
+  the dark, how the fade sounds, and whether any of it helps someone fall asleep.
+  The gate sees none of that.
+- **Never make sound on the user's devices to test something.** Sessions are run
+  at night with people asleep nearby. Use a headless, muted browser, and leave
+  speakers and phones to the user.
+- **Tests with behaviour changes; test-first for bug fixes.** Python behaviour gets
+  pytest tests alongside it. Tests use the recorded responses in
+  `tests/fixtures/` and never touch the network. Keep logic out of the page so it
+  stays testable.
 - **Commit before moving on.** For work spanning several independently checkable
   changes, briefly identify intended commit boundaries before implementation.
   Include related tests and documentation in each change; keep unrelated changes
@@ -62,8 +71,10 @@ Read these first:
   committing.
 - **Commits:** use the project's configured author identity and existing message
   conventions. Do not invent an author or add agent attribution.
-- <Anything you have already had to say twice. That is the real test of whether a
-  line belongs here.>
+- **Nothing that needs a choice at bedtime.** A feature that adds a setting, a
+  picker or a login to the nightly path needs a reason recorded in
+  `docs/DECISIONS.md`. Tuning belongs in what gets skipped, or in daytime
+  configuration.
 
 ### Keeping this current
 
@@ -72,9 +83,13 @@ workaround, a platform quirk, an assumption that turned out wrong — write it i
 this file before you finish, under the heading it belongs to. The next session
 starts where you stopped, not where you started.
 
-### What we know about <the awkward part of this project>
+### What we know about the upstreams
 
-<Delete this heading if there is nothing yet. Otherwise it is where the accrued
-knowledge lands: the upstream API that 403s for three seconds after a key is minted,
-the test that is flaky on CI only, the build step that needs a flag nobody
-remembers. One bullet each, with the fix.>
+- **Internet Archive file metadata is irregular.** `length` is sometimes seconds
+  (`"644.28"`) and sometimes clock time (`"65:06"`); `title` can be a list. One
+  item usually holds the same audio in several formats, so pick one format and
+  stick to it or chapters repeat. `somnus/archive.py` handles all three.
+- **SomaFM streams could not be reached from the agent's shell** (curl returned
+  nothing on 2026-12-10, while `somafm.com` itself answered). The stream URL comes
+  from their own playlist file. It has not been heard playing; the page falls back
+  to brown noise if it does not start within 25 seconds.
