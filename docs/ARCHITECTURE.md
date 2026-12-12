@@ -115,6 +115,10 @@ Renaming or removing one means changing `app.js` in the same commit.
 | `progress` | every 15 s, and on leaving a stage or stopping; serial items only | bookmark = (chapter, `position_s`) |
 | `finished` | the item played to its end | serial items: bookmark = next chapter, 0 |
 
+A `progress` or `finished` report for a chapter earlier than the bookmark is
+ignored by both servers, so reports that arrive out of order cannot move the
+bookmark back.
+
 The page sends all five fields to either server and ignores every failure:
 reports are best effort and must never interrupt playback. All POSTs must be
 `Content-Type: application/json` (415 otherwise), which stops other sites' forms

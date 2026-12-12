@@ -61,7 +61,8 @@ export function parseLength(value: unknown): number | null {
   if (text === "") return null;
   let total = 0;
   for (const part of text.split(":")) {
-    // What Python's float() accepts, so both servers read a length alike.
+    // The plain decimal forms Python's float() accepts, so both servers read a
+    // length alike. Its "inf", "nan" and "1_0" are refused here.
     if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(part.trim())) return null;
     total = total * 60 + Number(part);
   }
