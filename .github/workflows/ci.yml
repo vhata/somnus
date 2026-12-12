@@ -34,14 +34,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # uv reads requires-python from pyproject.toml and installs the
       # development tools from uv.lock.
-      - uses: astral-sh/setup-uv@v6
+      # setup-uv publishes no moving major tag from v8 on, so this names an
+      # exact release.
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       # Node is used only for `node --check` on the page script.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
       - run: bash scripts/setup.sh
@@ -52,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Queue hygiene, Markdown links and, on pull requests, the PR markers.
