@@ -164,9 +164,10 @@ Archive responses for a week and can be deleted at any time.
 
 ## The hosted Worker (`worker/`)
 
-The same page and API on Cloudflare, in TypeScript. Not deployed yet; see
-`worker/README.md`. The Python server and the Worker are two implementations
-of the contracts above and must stay in step until the Python one is retired
+The same page and API on Cloudflare, in TypeScript, deployed at
+`somnus.vhata.workers.dev` behind Cloudflare Access; see
+`worker/README.md`. The Python server and the Worker are two
+implementations of the contracts above and must stay in step until the Python one is retired
 (`retire-python-server` in `TODO.md`).
 
 ```
@@ -262,9 +263,12 @@ migration file, never an edit to an existing one.
 
 - **Planning and sources exist twice**, in Python and TypeScript, kept in step
   by hand and by parallel tests until `retire-python-server`.
-- **The Worker is untested on Cloudflare itself.** It has run only under
-  `wrangler dev` and the test runtime. Access, D1 in production, edge caching
-  of Archive responses and the static file routing are unproven.
+- **No full session has run on the deployed Worker.** Checked on Cloudflare:
+  Access redirects anyone not logged in, on every path; a logged-in request
+  to `/api/profiles` is accepted, so the token check works against the real
+  keys; `/noise.wav` answers a Range request with 206; plain static files
+  ignore Range in production too. Not yet seen there: a plan request, a write
+  to D1, edge caching of Archive responses (`hosted-first-session`).
 - **CPU time per plan is unmeasured.** Planning parses up to about thirty
   Archive responses, some of them several hundred kilobytes. Measured on a
   laptop that is tens of milliseconds, which may be more than Cloudflare's

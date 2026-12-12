@@ -16,8 +16,7 @@
     {
       "binding": "DB",
       "database_name": "somnus",
-      // Set to the id printed by `wrangler d1 create somnus` before deploying.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "33ed7238-c6e2-4cec-9a44-86b0852f13db",
       "migrations_dir": "migrations"
     }
   ],
@@ -25,9 +24,10 @@
     // "access": every API request must carry a valid Cloudflare Access token.
     // "none": no authentication, one shared user. For local development only.
     "AUTH_MODE": "access",
-    // e.g. "yourteam.cloudflareaccess.com", and the Access application's AUD tag.
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    // The Zero Trust team domain, and the AUD tag of the Access application
+    // that guards somnus.vhata.workers.dev. Neither is a secret.
+    "ACCESS_TEAM_DOMAIN": "falling-firefly-04b1.cloudflareaccess.com",
+    "ACCESS_AUD": "acfc17b4c117935e59aefe7f8d06b6636ec62b23fe98b92caa5021dafcd74afb"
   },
   // Preview hostnames would serve the page outside Access.
   "preview_urls": false,

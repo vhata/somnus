@@ -112,6 +112,17 @@ trusting those fields costs nothing.
 Chosen over moving the page or keeping two copies, so the two servers cannot
 drift apart on what the browser runs.
 
+### Hosted on the workers.dev hostname, open to account members only
+
+`2026-12-11` The site is at `somnus.vhata.workers.dev`, with Access applied
+to all traffic and the built-in "Cloudflare account members" policy. Chosen
+over a custom domain and a per-email policy because it needed nothing beyond
+the Worker's own settings page, and the account has one member. Revisit when
+the site opens to the public (`anonymous-public-mode`), or when a second
+person joins the account. Going public needs Access lifted from the page,
+`/noise.wav`, `/api/profiles` and the plan request, and a read-only path
+through the Worker's own check for callers with no token.
+
 ## Deferred
 
 Deliberately not being built. Not a backlog: these have been considered and set
