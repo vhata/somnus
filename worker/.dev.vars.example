@@ -1,0 +1,2 @@
+# Copy to .dev.vars for `npm run dev`. Never deploy with this.
+AUTH_MODE=none

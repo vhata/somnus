@@ -1,0 +1,21 @@
+{
+  "name": "somnus-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-assets.mjs",
+    "types": "wrangler types --strict-vars false",
+    "dev": "wrangler dev",
+    "check": "npm run build && npm run types && tsc --noEmit && vitest run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  }
+}
