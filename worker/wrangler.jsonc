@@ -16,8 +16,7 @@
     {
       "binding": "DB",
       "database_name": "somnus",
-      // Set to the id printed by `wrangler d1 create somnus` before deploying.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "33ed7238-c6e2-4cec-9a44-86b0852f13db",
       "migrations_dir": "migrations"
     }
   ],
