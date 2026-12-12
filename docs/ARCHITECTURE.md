@@ -165,8 +165,9 @@ Archive responses for a week and can be deleted at any time.
 ## The hosted Worker (`worker/`)
 
 The same page and API on Cloudflare, in TypeScript, deployed at
-`somnus.vhata.workers.dev` behind Cloudflare Access; see `worker/README.md`. The Python server and the Worker are two implementations
-of the contracts above and must stay in step until the Python one is retired
+`somnus.vhata.workers.dev` behind Cloudflare Access; see
+`worker/README.md`. The Python server and the Worker are two
+implementations of the contracts above and must stay in step until the Python one is retired
 (`retire-python-server` in `TODO.md`).
 
 ```
