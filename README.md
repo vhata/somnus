@@ -41,8 +41,8 @@ and the audiobook position live in `~/.local/state/somnus`, or `$SOMNUS_HOME`.
 
 `worker/` holds the same thing as a Cloudflare Worker, with history in a D1
 database and Cloudflare Access in front, so a phone can use it without the
-laptop. It runs locally and passes its tests; it has not been deployed.
-`worker/README.md` has the steps.
+laptop. It is deployed for one person at `somnus.vhata.workers.dev`;
+`worker/README.md` describes the deployment.
 
 ## Development
 

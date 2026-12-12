@@ -82,18 +82,6 @@ or resolving an entry.
   - Acceptance: a "Nearly gone" session runs to the end on the phone with the screen locked, and what happens to the fade is recorded.
   - Blocked by: the user's phone.
 
-- [HOSTING] `deploy-behind-access` — **Deploy the Worker to the user's Cloudflare account with Cloudflare Access in front, for the user alone.**
-  - Source: user request, 2026-12-11
-  - Blocked by: the Worker port (branch task/worker-port) landing, and the user's go-ahead to create Cloudflare resources.
-
-- [TOOLING] `gate-covers-worker` — **Run the Worker's own checks (`npm run check` in `worker/`) from `scripts/check.sh` and CI.** Until then the gate sees only the Python server and the page script.
-  - Source: user request, 2026-12-11
-  - Blocked by: the Worker port (branch task/worker-port) landing.
-
-- [HOSTING] `anonymous-public-mode` — **Open the hosted site to everyone, read-only on the server.** Anyone gets a session and can skip stages. "Not this" and the audiobook bookmark live in the visitor's own browser and are sent with the plan request, so nothing is written to shared storage.
-  - Source: user request, 2026-12-11
-  - Depends on: `deploy-behind-access`
-
 - [HOSTING] `login-and-sync` — **Sign in (Google or GitHub first) to keep rejections, history and the bookmark on the server and share them across devices.** Without an account they stay in one browser.
   - Source: user request, 2026-12-11
   - Notes: storing tokens means a privacy policy. SomaFM's and the Internet Archive's terms need reading before a public product leans on them.
@@ -102,6 +90,12 @@ or resolving an entry.
 - [CONTENT] `linked-youtube` — **Let a signed-in user link YouTube so their own playlists can feed the stages.** Embedding and controlling playback needs no link. Linking only adds the user's playlists and subscriptions, and it needs Google's review of the scopes.
   - Source: user request, 2026-12-11
   - Depends on: `login-and-sync`
+
+- [HOSTING] `hosted-first-session` — **Run one real session on the hosted site and record what happened.** The deployment was checked only as far as the start screen's request, so planning, history writes and CPU time on Cloudflare are still unproven.
+  - Source: branch todo/deploy-behind-access, 2026-12-11
+  - Starting point: open https://somnus.vhata.workers.dev, log in, tap a button. Then `npx wrangler d1 execute somnus --remote --command "SELECT * FROM serial"` in `worker/`, and the Worker's logs in the dashboard for CPU time or limit errors on `/api/session`.
+  - Acceptance: a plan came back and played, the bookmark row exists under the user's email, and the CPU time of the plan request is written into `docs/ARCHITECTURE.md` in place of "unmeasured". If plans hit the CPU limit, a new entry says so.
+  - Blocked by: the user using it. Never start a session on the user's behalf; it plays sound.
 
 - [SERVER] `retire-python-server` — **Remove the local Python server once the hosted Worker has had real use.**
   - Source: user request, 2026-12-11
@@ -135,3 +129,9 @@ or resolving an entry.
   - Context: the page is designed to keep playing remote media on a phone if the server goes away.
   - Starting point: `caffeinate -s` from `somnus/cli.py` while a session is active, and a note on the dimmed screen.
   - Acceptance: documented behaviour, and either the session survives or the page says plainly to leave the lid open.
+
+- [TOOLING] `gate-covers-worker` — **Run the Worker's own checks (`npm run check` in `worker/`) from `scripts/check.sh` and CI.** Until then the gate sees only the Python server and the page script.
+  - Source: user request, 2026-12-11
+
+- [HOSTING] `anonymous-public-mode` — **Open the hosted site to everyone, read-only on the server.** Anyone gets a session and can skip stages. "Not this" and the audiobook bookmark live in the visitor's own browser and are sent with the plan request, so nothing is written to shared storage.
+  - Source: user request, 2026-12-11
