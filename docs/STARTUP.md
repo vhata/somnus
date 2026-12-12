@@ -9,8 +9,8 @@ precedence. On later tasks, check what is already complete and continue from the
 
 Read the resident instructions and the installed documents it points to. The usual
 satellites are `TODO.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and
-`docs/FEEDBACK-LOG.md`. Use only those actually installed. Part 1 supplies
-`docs/CHECK-GATE.md` and `docs/OBSERVABILITY.md` when selected.
+`docs/FEEDBACK-LOG.md`. Use only those actually installed. The gate is described
+in `docs/QUALITY.md`, and `docs/OBSERVABILITY.md` covers what it cannot see.
 
 `.scaffold/` is ignored local metadata and may be absent in a clone. If its manifest
 exists, read it as data, never source it as a shell script. Required instructions
@@ -33,8 +33,8 @@ Make reversible product and implementation decisions from the brief. For example
 "I do not know whether this should be a CLI, website or desktop app; make it
 friendly" delegates the interface choice. Choose a suitable first version, explain
 it in one sentence, record the assumption and continue. Do not ask the user to
-choose again. Use these files and existing project rules to coordinate work and
-independent review; a separate workflow package is unnecessary.
+choose again. Coordinate work and independent review as `docket/CONTRACT.md`
+describes, alongside these files and the project's own rules.
 
 Ask only when missing information or authority prevents correct progress and no
 reasonable reversible assumption resolves it. A missing credential or permission
@@ -60,12 +60,10 @@ the user. If that part is absent, record decisions in the resident file. Empty T
 lists and an explicit "No review rounds yet" are valid initial states. Keep useful
 blank formats as labeled examples, separate from live entries.
 
-If `docs/CHECK-GATE.md` is installed, follow it now. It either contains a recipe
-for a chosen stack or tells you to select the stack and supply commands. Make that
-selection from the brief and existing files, record it, and implement the gate in
-the project's build configuration. Keep dependencies inside the project and honor
-environment instructions. Record the actual gate command in the resident file.
-If part 1 is absent, document the checks appropriate to the project instead.
+The gate is already chosen and built: `docs/QUALITY.md` describes it and
+`bash scripts/check.sh` runs it. Keep dependencies inside the project and honor
+environment instructions. When the gate changes, update `docs/QUALITY.md` and the
+gate line in the resident file in the same change.
 
 ## Continue the repository's history
 

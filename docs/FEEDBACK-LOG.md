@@ -5,9 +5,9 @@ this project a machine cannot check.
 
 **If you are an agent working here:** read the most recent round before changing
 anything it covers. When a round produces findings, open a `TODO.md` entry for each
-one and name the round's date in its Context line. When you need something reviewed,
+one and name the round's date in its `Source:` line. When you need something reviewed,
 do not stop and wait — write what needs looking at under **Pending review**, open a
-`TODO.md` entry blocked on a reviewer, and carry on with the Ready pile.
+`TODO.md` entry blocked on a reviewer, and carry on with Ready for separate work.
 
 ## Protocol
 

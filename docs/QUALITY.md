@@ -96,40 +96,77 @@ LTS Node. Bumping a pin is its own reviewed change.
 - Changes to the page (`somnus/static/`) have no automated tests. Verify
   them with a muted headless run and say in the change description what
   was and was not seen.
-- An empty or skipped suite is a failed gate. pytest exits 5 when it
-  collects nothing, and `scripts/check.sh` treats that as a failure.
-  There is no coverage gate.
+- An empty suite is a failed gate: pytest exits 5 when it collects
+  nothing, and `scripts/check.sh` treats that as a failure. Skipped
+  tests are not enforced by the gate. `docket/CONTRACT.md` asks that
+  they be reported with the change, and pytest's summary line shows
+  them. There is no coverage gate.
 - No automatic retries. A flaky test is filed in `TODO.md` with its
   evidence and fixed or quarantined by name.
 
 ## Review inputs
 
-Read by `docket/CODE_REVIEW_GUIDE.md`, which links this section by its heading, so keep the heading as it is; a codebase review runs and records exactly what is listed here.
+Read by `docket/CODE_REVIEW_GUIDE.md`, which links this section by its
+heading, so keep the heading as it is; a codebase review runs and
+records exactly what is listed here.
 
-- Focus areas: the boundaries under [What quality means here](#what-quality-means-here) and the layout and contracts in [docs/ARCHITECTURE.md](ARCHITECTURE.md).
-- Baseline commands beyond `bash scripts/check.sh`: none. There is no browser, smoke or packaging suite.
-- Drift checks for an incremental review: the CLI flags and page controls described in `README.md` and `docs/ARCHITECTURE.md` against the code; this document against `scripts/check.sh`, `.githooks/` and `.github/workflows/ci.yml`; the "What we know about" sections of `AGENTS.md` against current behaviour; the count of `# noqa` and `# type: ignore` comments under `somnus` and `tests`.
-- Source paths: `bash docket/scripts/review-due.sh --paths "somnus tests"`.
-- Expected tracked files: `.py`, `.md`, `.sh`, `.js`, `.html`, `.css`, `.json` (test fixtures), `.yml` (workflows), `.toml`, `uv.lock`, `Makefile`, `LICENSE`, `.gitignore`, `docket/VERSION` and the extensionless hooks in `.githooks/`, so a review can read `git ls-files` for committed strays.
+- Focus areas: the boundaries under [What quality means
+  here](#what-quality-means-here) and the layout and contracts in
+  [docs/ARCHITECTURE.md](ARCHITECTURE.md).
+- Baseline commands beyond `bash scripts/check.sh`: none. There is no
+  browser, smoke or packaging suite.
+- Drift checks for an incremental review: the CLI flags and page
+  controls described in `README.md` and `docs/ARCHITECTURE.md` against
+  the code; this document against `scripts/check.sh`, `.githooks/` and
+  `.github/workflows/ci.yml`; the "What we know about" sections of
+  `AGENTS.md` against current behaviour; the count of `# noqa` and
+  `# type: ignore` comments under `somnus` and `tests`.
+- Source paths: `somnus tests`, as in
+  `bash docket/scripts/review-due.sh --paths "somnus tests"`.
+- Expected tracked files: `.py`, `.md`, `.sh`, `.js`, `.html`, `.css`,
+  `.json` (test fixtures), `.yml` (workflows), `.toml`, `uv.lock`,
+  `Makefile`, `LICENSE`, `.gitignore`, `docket/VERSION` and the
+  extensionless hooks in `.githooks/`, so a review can read
+  `git ls-files` for committed strays.
 
-The review ledger in `review/` is installed and empty. No codebase review has been recorded; the first one is run when the user asks for it.
+The review ledger in `review/` is installed and empty. No codebase
+review has been recorded; the first one is run when the user asks for
+it.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pull requests and on pushes to `main`. Jobs:
+`.github/workflows/ci.yml` runs on pull requests and on pushes to
+`main`. Jobs:
 
-- `check`: installs `uv` and Node, runs `bash scripts/setup.sh`, then `bash scripts/check.sh`.
-- `workflow` (shown as "Queue and PR hygiene"): one call to `bash docket/scripts/ci.sh`. On pull requests its marker check compares the queues at the base branch tip with the checked-out merge commit.
+- `check`: installs `uv` and Node, runs `bash scripts/setup.sh`, then
+  `bash scripts/check.sh`.
+- `workflow` (shown as "Queue and PR hygiene"): one call to
+  `bash docket/scripts/ci.sh`. On pull requests its marker check
+  compares the queues at the base branch tip with the checked-out merge
+  commit.
 
-Superseded runs are cancelled on PR branches only, never on `main`. No failure evidence is uploaded, because no step writes any; the job log is the record.
+Superseded runs are cancelled on PR branches only, never on `main`. No
+failure evidence is uploaded, because no step writes any; the job log is
+the record.
 
 ## Scheduled validation of main
 
-Deferred, and recorded as such in the Docket section of `AGENTS.md`. There is no `main-validation.yml`: the project has no extended checks beyond `scripts/check.sh`, which already runs on every push to `main`. A red `main` from the push run is reverted or filed as a P1 (P0 if release-blocking) the same day.
+Deferred, and recorded as such in the Docket section of `AGENTS.md`.
+There is no `main-validation.yml`: the project has no extended checks
+beyond `scripts/check.sh`, which already runs on every push to `main`. A
+red `main` from the push run is reverted or filed as a P1 (P0 if
+release-blocking) the same day.
 
 ## Branch protection (as found on 2026-12-11)
 
-None is configured. `main` has no protection rule and the repository has no rulesets, so no check is required before a merge and nothing on GitHub blocks a direct push. The repository allows merge commits, rebase merges and squash merges, and a squash takes its message from the commit messages by default. The workflow in `docket/CONTRACT.md` squash-lands with the PR title and description as the commit message, so the person merging sets those by hand until the repository settings change. Changing protection or merge settings is the user's decision.
+None is configured. `main` has no protection rule and the repository has
+no rulesets, so no check is required before a merge and nothing on
+GitHub blocks a direct push. The repository allows merge commits, rebase
+merges and squash merges, and a squash takes its message from the commit
+messages by default. The workflow in `docket/CONTRACT.md` squash-lands
+with the PR title and description as the commit message, so the person
+merging sets those by hand until the repository settings change.
+Changing protection or merge settings is the user's decision.
 
 ## Change evidence
 
