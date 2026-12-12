@@ -37,9 +37,17 @@ which makes a useful bookmark.
 It is a small Python server (standard library only) and a single web page. History
 and the audiobook position live in `~/.local/state/somnus`, or `$SOMNUS_HOME`.
 
+## Hosting it
+
+`worker/` holds the same thing as a Cloudflare Worker, with history in a D1
+database and Cloudflare Access in front, so a phone can use it without the
+laptop. It runs locally and passes its tests; it has not been deployed.
+`worker/README.md` has the steps.
+
 ## Development
 
-`make check` runs formatting, lint, types and tests. See `AGENTS.md` and `docs/`
+`make check` runs formatting, lint, types and tests for the Python server, and
+`npm run check` in `worker/` does the same for the Worker. See `AGENTS.md` and `docs/`
 for the working agreements, architecture and decisions.
 
 Built with Claude Code.

@@ -98,7 +98,15 @@ Renaming or removing one means changing `app.js` in the same commit.
 
 ### Events (page to server, `POST /api/event`)
 
-`{"type": ..., "id": <Item.id>, "position_s": <number, optional>}`
+```
+{
+  "type": "started" | "skipped" | "progress" | "finished",
+  "id": <Item.id>,
+  "group": <Item.group>,
+  "serial_index": <Item.serial_index>,
+  "position_s": <number, optional>
+}
+```
 
 | type | sent when | effect |
 |---|---|---|
@@ -107,11 +115,23 @@ Renaming or removing one means changing `app.js` in the same commit.
 | `progress` | every 15 s, and on leaving a stage or stopping; serial items only | bookmark = (chapter, `position_s`) |
 | `finished` | the item played to its end | serial items: bookmark = next chapter, 0 |
 
-The id must belong to the most recent plan this server process made; otherwise
-409. Bad types and non-numeric positions are 400. The page ignores every failure:
+A `progress` or `finished` report for a chapter earlier than the bookmark is
+ignored by both servers, so reports that arrive out of order cannot move the
+bookmark back.
+
+The page sends all five fields to either server and ignores every failure:
 reports are best effort and must never interrupt playback. All POSTs must be
 `Content-Type: application/json` (415 otherwise), which stops other sites' forms
-from posting here.
+from posting here. Bad types and non-numeric positions are 400.
+
+The two servers differ in how they tie a report to an item:
+
+- **Python server.** Looks `id` up in the most recent plan this process made
+  and ignores `group` and `serial_index`. An id from before a restart is 409.
+- **Worker.** Keeps no memory of plans, so it trusts `group` and
+  `serial_index` from the page, after checking that for a chapter
+  `id == group + "#" + serial_index`. The data is the caller's own history, so
+  a caller who lies only spoils their own.
 
 ### Profiles (`GET /api/profiles`)
 
@@ -142,6 +162,77 @@ A file that cannot be parsed is renamed `state.damaged` and a fresh one started.
 To undo a rejection, delete its line under `skipped`. `cache/` beside it holds
 Archive responses for a week and can be deleted at any time.
 
+## The hosted Worker (`worker/`)
+
+The same page and API on Cloudflare, in TypeScript. Not deployed yet; see
+`worker/README.md`. The Python server and the Worker are two implementations
+of the contracts above and must stay in step until the Python one is retired
+(`retire-python-server` in `TODO.md`).
+
+```
+ browser                      Cloudflare
++-----------+  static files  +------------------------------------------+
+| app.js    | <------------- | public/  (built from somnus/static)      |
+|           |                |                                          |
+|           |  /api/*        | src/index.ts -> access.ts (who is this?) |
+|           |  /noise.wav    |   -> planner.ts -> sources.ts            |
+|           | -------------> |   -> events.ts          |          |     |
++-----------+                |                    archive.ts   store.ts |
+                             +------------------------|-----------|-----+
+                                                 archive.org     D1
+```
+
+- `worker/src/items.ts`, `archive.ts`, `sources.ts`, `planner.ts`: ports of the
+  Python modules of the same names, with the same behaviour and the same tests.
+  A change to one side's planning or sources is made on both.
+- `worker/src/state.ts`: one user's history in memory for one request. Changes
+  are recorded as a list of operations.
+- `worker/src/store.ts`: loads a user's history from D1 in one round trip and
+  writes the recorded operations back as one batch. The only code that knows
+  the tables.
+- `worker/src/events.ts`: validates a report and applies it to a `State`.
+- `worker/src/access.ts`: turns a request into a user id, or refuses it.
+- `worker/src/range.ts`: byte ranges for `/noise.wav`.
+- `worker/scripts/build-assets.mjs`: fills `worker/public/` with the page and a
+  generated `noise.wav`. `public/` is build output and is not tracked.
+
+### Who the user is
+
+`AUTH_MODE` is `access` in `wrangler.jsonc`. Every `/api/*` request must then
+carry a Cloudflare Access token (`Cf-Access-Jwt-Assertion`) that verifies
+against the team's published keys with the configured audience. The user id is
+the token's email, lower-cased, or its subject. No token or a bad one is 403.
+Missing `ACCESS_TEAM_DOMAIN` or `ACCESS_AUD` is 500 for every API request.
+`AUTH_MODE=none` gives everyone the user id `local` and is honoured only when
+the request's hostname is localhost. Static files are not checked by the
+Worker; Access in front of the hostname covers them.
+
+### D1 tables (`worker/migrations/`)
+
+```
+seen    (user_id, item_id, at)              PRIMARY KEY (user_id, item_id)
+skipped (user_id, grp, at)                  PRIMARY KEY (user_id, grp)
+serial  (user_id, grp, idx, position_s)     PRIMARY KEY (user_id)
+```
+
+The same information as the Python state file, one set of rows per user. Read
+and written only through `store.ts`. A schema change is a new numbered
+migration file, never an edit to an existing one.
+
+### Differences from the Python server
+
+- No on-disk Archive cache. Archive requests ask Cloudflare's edge to cache the
+  response for a week. There is no stale copy to fall back on when the Archive
+  is down; the noise fallback covers that.
+- `/noise.wav` is generated when the Worker is built, not on first request.
+  The Worker serves it with Range support itself, because the local static
+  file layer was seen to ignore Range.
+- No `somnus plan` equivalent.
+- Small differences that do not change what plays: download URLs leave
+  `'()!*` unescaped where Python escapes them, a search result whose
+  identifier is not a string is an error where Python coerces it, and API
+  responses are `no-store` where Python sends `no-cache`.
+
 ## Invariants
 
 - **Every plan can play with no network.** A failing source contributes nothing
@@ -157,9 +248,30 @@ Archive responses for a week and can be deleted at any time.
   `persist=False`. Enforced by `test_a_read_only_view_never_writes`.
 - **Tests never touch the network.** Not enforced by a test; `conftest.py`'s
   `FakeFetch` is the only fetcher the tests construct.
+- **The hosted API is closed unless Access vouches for the caller.** A
+  deployment with no Access settings, or left on `AUTH_MODE=none`, serves no
+  API. Enforced by `turns away anything else` and `is closed when the
+  deployment is not configured` in `worker/test/http.test.ts`.
+- **One user never sees another's history.** Every D1 row is keyed by user id
+  and every query filters on it. Enforced by `users do not see each other's
+  history` in `worker/test/state.test.ts`.
+- **The Worker's invariants mirror the Python ones.** Offline plans, Drift
+  last, and rejections are enforced again in `worker/test/`.
 
 ## Known rough edges
 
+- **Planning and sources exist twice**, in Python and TypeScript, kept in step
+  by hand and by parallel tests until `retire-python-server`.
+- **The Worker is untested on Cloudflare itself.** It has run only under
+  `wrangler dev` and the test runtime. Access, D1 in production, edge caching
+  of Archive responses and the static file routing are unproven.
+- **CPU time per plan is unmeasured.** Planning parses up to about thirty
+  Archive responses, some of them several hundred kilobytes. Measured on a
+  laptop that is tens of milliseconds, which may be more than Cloudflare's
+  free plan allows a request.
+- **Each report from the page reads and rewrites through D1**, including a
+  progress report every 15 seconds. Fine for one user; revisit before opening
+  the site to many.
 - **The page has no automated tests.** Its timing, fade and event logic are only
   exercised by a sped-up headless run (`?speed=120`), done by hand.
 - **The stage clock is wall time since the stage began.** If the device suspends

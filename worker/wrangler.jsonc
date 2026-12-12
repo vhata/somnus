@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "somnus",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Copies the page from ../somnus/static and generates noise.wav into public/.
+  "build": { "command": "node scripts/build-assets.mjs" },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // The page is served as static files without running the Worker. The noise
+    // loop goes through it so that Range requests are always honoured.
+    "run_worker_first": ["/api/*", "/noise.wav"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "somnus",
+      // Set to the id printed by `wrangler d1 create somnus` before deploying.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // "access": every API request must carry a valid Cloudflare Access token.
+    // "none": no authentication, one shared user. For local development only.
+    "AUTH_MODE": "access",
+    // e.g. "yourteam.cloudflareaccess.com", and the Access application's AUD tag.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
+  },
+  // Preview hostnames would serve the page outside Access.
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

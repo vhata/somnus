@@ -69,6 +69,49 @@ planner appends the noise item to every dimmed stage and tests enforce it.
 was asleep overshoots, so the next session starts 120 seconds before the saved
 position. "Not this" on a chapter drops the whole book.
 
+### The hosted version is a TypeScript Worker beside the Python server
+
+`2026-12-11` The user asked for Somnus to run on Cloudflare behind Cloudflare
+Access, and left the language open. It is TypeScript. Cloudflare's Python
+Workers would have kept more of the existing code, but their documentation
+left the free plan, limits and static file serving unstated, `threading` does
+not function there, and outbound requests go through JavaScript's `fetch`, so
+the planner and sources needed rewriting as async code either way. The work
+that follows (sign-in, linked accounts, provider SDKs) is best supported in
+JavaScript, and the Workers test runner runs TypeScript tests inside the real
+runtime with a local D1. The Python server stays, and both are kept in step,
+until the hosted one has had real use. Revisit if keeping two implementations
+in step costs more than finishing the move.
+
+### Hosted state is in D1, keyed by user from the first migration
+
+`2026-12-11` Chosen over Workers KV, which is eventually consistent: a
+bookmark written by one request may not be visible to the next, and the page
+reports progress every 15 seconds. Every row carries a user id although there
+is one user today, so adding sign-in later needs no data migration.
+
+### The Worker checks the Access token itself and is closed by default
+
+`2026-12-11` Cloudflare Access in front of the hostname would be enough if the
+Worker could only be reached through it. Checking the signed token in the
+Worker as well means a misrouted or misconfigured deployment serves no API
+instead of an open one. The unauthenticated mode for local development is
+ignored on any hostname but localhost.
+
+### The Worker remembers no plans; the page says what an item belongs to
+
+`2026-12-11` The Python server looks a reported item up in the last plan it
+made. A Worker has no memory between requests, and storing every plan would be
+a write per session for something the page already holds. Reports now carry
+the item's group and chapter. A caller can only affect their own history, so
+trusting those fields costs nothing.
+
+### One copy of the page, copied into the Worker at build time
+
+`2026-12-11` `worker/public/` is build output made from `somnus/static/`.
+Chosen over moving the page or keeping two copies, so the two servers cannot
+drift apart on what the browser runs.
+
 ## Deferred
 
 Deliberately not being built. Not a backlog: these have been considered and set
