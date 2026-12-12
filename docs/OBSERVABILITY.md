@@ -67,7 +67,7 @@ next round.
 
 The payoff is not tidiness. It is that work blocked on a human stops blocking the
 *session*. Log the finding, open a `TODO.md` entry with `Blocked by: needs a
-reviewer`, and carry on with the Ready pile.
+reviewer`, and carry on with Ready for separate work.
 
 ## Cheap first move
 

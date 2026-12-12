@@ -81,7 +81,11 @@ aside. Moving one out of this list is a decision in itself.
   without accounts. Revisit only if the user asks for them by name.
 - **Paid or account-bound services (Spotify, Audible, Netflix)** — need
   credentials and per-service integration. Revisit when the user says which ones
-  they have and want.
+  they have and want. Amended 2026-12-11: the user decided to host Somnus
+  publicly with optional sign-in and linked accounts, so YouTube and Spotify
+  linking moved to `TODO.md` as `login-and-sync`, `linked-youtube` and
+  `linked-spotify`. Audible and Netflix stay deferred, because no public API or
+  web playback is known for them.
 - **Recommendations learned from history** — history is only used to avoid
   repeats and skipped items. Revisit after there are enough nights of data to
   learn from.
