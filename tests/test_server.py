@@ -146,7 +146,14 @@ def test_http_session_and_events(base: str, state: State) -> None:
     assert status == 200
     assert json.loads(body)["stages"][0]["name"] == "settle"
 
-    event = {"type": "progress", "id": f"{BOOK}#0", "position_s": 61.5}
+    # The page also sends group and serial_index, which only the Worker needs.
+    event = {
+        "type": "progress",
+        "id": f"{BOOK}#0",
+        "group": BOOK,
+        "serial_index": 0,
+        "position_s": 61.5,
+    }
     assert request(f"{base}/api/event", event, JSON)[0] == 200
     assert state.serial == Serial(BOOK, 0, 61.5)
 

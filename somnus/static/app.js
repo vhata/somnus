@@ -47,9 +47,12 @@ function post(path, body) {
 }
 
 // Reports are best effort: the server may be asleep, and the night goes on.
+// They carry the item's group and chapter because the hosted server keeps no
+// memory of the plans it handed out.
 function report(type) {
+  const { id, group, serial_index } = item();
   const position_s = el && Number.isFinite(el.currentTime) ? el.currentTime : 0;
-  post("/api/event", { type, id: item().id, position_s }).catch(() => {});
+  post("/api/event", { type, id, group, serial_index, position_s }).catch(() => {});
 }
 
 function show(screen) {
