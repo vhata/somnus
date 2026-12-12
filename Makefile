@@ -1,12 +1,8 @@
 .PHONY: check format run
 
-# The gate. Cheap checks first; any failure stops the run with a nonzero exit.
+# The gate lives in scripts/check.sh; this target is an alias for it.
 check:
-	uv run ruff format --check .
-	uv run ruff check .
-	uv run mypy
-	node --check somnus/static/app.js
-	uv run pytest -q
+	bash scripts/check.sh
 
 format:
 	uv run ruff format .
