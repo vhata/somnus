@@ -224,6 +224,10 @@ migration file, never an edit to an existing one.
   The Worker serves it with Range support itself, because the local static
   file layer was seen to ignore Range.
 - No `somnus plan` equivalent.
+- Small differences that do not change what plays: download URLs leave
+  `'()!*` unescaped where Python escapes them, a search result whose
+  identifier is not a string is an error where Python coerces it, and API
+  responses are `no-store` where Python sends `no-cache`.
 
 ## Invariants
 
@@ -257,6 +261,10 @@ migration file, never an edit to an existing one.
 - **The Worker is untested on Cloudflare itself.** It has run only under
   `wrangler dev` and the test runtime. Access, D1 in production, edge caching
   of Archive responses and the static file routing are unproven.
+- **CPU time per plan is unmeasured.** Planning parses up to about thirty
+  Archive responses, some of them several hundred kilobytes. Measured on a
+  laptop that is tens of milliseconds, which may be more than Cloudflare's
+  free plan allows a request.
 - **Each report from the page reads and rewrites through D1**, including a
   progress report every 15 seconds. Fine for one user; revisit before opening
   the site to many.

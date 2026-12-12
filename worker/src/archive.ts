@@ -61,7 +61,8 @@ export function parseLength(value: unknown): number | null {
   if (text === "") return null;
   let total = 0;
   for (const part of text.split(":")) {
-    if (!/^\d+(\.\d+)?$/.test(part)) return null;
+    // What Python's float() accepts, so both servers read a length alike.
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(part.trim())) return null;
     total = total * 60 + Number(part);
   }
   return total;
@@ -82,9 +83,29 @@ export function detailsUrl(identifier: string): string {
   return `https://archive.org/details/${encodeURIComponent(identifier)}`;
 }
 
-/** Orders "part2" before "part10". */
-function naturalCompare(a: string, b: string): number {
-  return a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
+type Chunk = readonly [kind: number, value: number, text: string];
+
+/**
+ * Orders "part2" before "part10": digit runs compare as numbers and the rest
+ * as lower-cased text, digits first. The same key as `_natural_key` in
+ * somnus/archive.py, because the audiobook bookmark is an index into this
+ * order and both servers must agree on it.
+ */
+function naturalKey(name: string): Chunk[] {
+  return name
+    .split(/(\d+)/)
+    .map((part) => (/^\d+$/.test(part) ? [0, Number(part), ""] : [1, 0, part.toLowerCase()]));
+}
+
+function compareKeys(a: Chunk[], b: Chunk[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    const [kindA, valueA, textA] = a[i]!;
+    const [kindB, valueB, textB] = b[i]!;
+    if (kindA !== kindB) return kindA - kindB;
+    if (valueA !== valueB) return valueA - valueB;
+    if (textA !== textB) return textA < textB ? -1 : 1;
+  }
+  return a.length - b.length;
 }
 
 function mediaFile(entry: FileEntry): MediaFile {
@@ -111,7 +132,10 @@ export function audioFiles(meta: Metadata): MediaFile[] {
   const files = withExtension(meta, ".mp3");
   for (const format of AUDIO_FORMATS) {
     const chosen = files.filter((f) => f.format === format).map(mediaFile);
-    if (chosen.length > 0) return chosen.sort((a, b) => naturalCompare(a.name, b.name));
+    if (chosen.length > 0) {
+      const keyed = chosen.map((file) => ({ file, key: naturalKey(file.name) }));
+      return keyed.sort((a, b) => compareKeys(a.key, b.key)).map((entry) => entry.file);
+    }
   }
   return [];
 }

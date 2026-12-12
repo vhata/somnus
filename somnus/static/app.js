@@ -1,8 +1,8 @@
 "use strict";
 
 // The page plays a plan made by the server. It keeps its own clock, so a
-// session carries on if the server goes away. All choosing happens in Python;
-// this file only plays, times and reports.
+// session carries on if the server goes away. All choosing happens on the
+// server; this file only plays, times and reports.
 
 const $ = (id) => document.getElementById(id);
 const video = $("video");

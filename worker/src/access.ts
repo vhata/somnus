@@ -47,7 +47,11 @@ export async function authenticate(
   }
   let payload;
   try {
-    ({ payload } = await jwtVerify(token, getKey, { issuer, audience: env.ACCESS_AUD }));
+    ({ payload } = await jwtVerify(token, getKey, {
+      issuer,
+      audience: env.ACCESS_AUD,
+      algorithms: ["RS256"],
+    }));
   } catch {
     throw new Forbidden("invalid Access token");
   }

@@ -74,6 +74,8 @@ class App:
                 serial = state.serial
                 if serial is None or serial.group != item.group:
                     return  # The book was rejected after this was queued.
+                if item.serial_index < serial.index:
+                    return  # A late report; never move the bookmark back a chapter.
                 if kind == "progress":
                     state.set_serial(item.group, item.serial_index, position_s)
                 else:

@@ -40,7 +40,7 @@ export function parseEvent(body: Record<string, unknown>): PlayEvent {
   if (serial_index !== null && id !== `${group}#${serial_index}`) {
     throw new BadRequest("id does not match group and serial_index");
   }
-  const position_s = body.position_s ?? 0;
+  const position_s = body.position_s === undefined ? 0 : body.position_s;
   if (typeof position_s !== "number" || !Number.isFinite(position_s)) {
     throw new BadRequest("position_s must be a finite number");
   }
@@ -55,6 +55,8 @@ export function applyEvent(state: State, event: PlayEvent): void {
   } else if (event.serial_index !== null) {
     // A book rejected after this was queued must not come back.
     if (state.serial?.group !== event.group) return;
+    // Reports can arrive out of order; never move the bookmark back a chapter.
+    if (event.serial_index < state.serial.index) return;
     if (event.type === "progress") {
       state.setSerial(event.group, event.serial_index, event.position_s);
     } else {

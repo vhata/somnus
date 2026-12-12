@@ -30,6 +30,10 @@ function json(payload: unknown, status = 200): Response {
 }
 
 async function readObject(request: Request): Promise<Record<string, unknown>> {
+  // Refuse on the declared length first, so an oversized body is never read.
+  if (Number(request.headers.get("Content-Length") ?? 0) > MAX_BODY) {
+    throw new BadRequest("missing or oversized body");
+  }
   const raw = await request.text();
   if (raw.length === 0 || raw.length > MAX_BODY) throw new BadRequest("missing or oversized body");
   let body: unknown;

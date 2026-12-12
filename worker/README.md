@@ -22,6 +22,9 @@ generated `noise.wav`), generates the binding types, type-checks, and runs the
 tests inside the Workers runtime with a real local D1. The tests use the
 recorded Archive responses in `../tests/fixtures` and never touch the network.
 
+With `AUTH_MODE=none` the dev server trusts any request whose `Host` is
+localhost, so do not bind it to a network address.
+
 `npm run dev` talks to the real Internet Archive. Do not open it in a browser
 with the sound on at night; see `../AGENTS.md` for the muted headless recipe.
 
@@ -45,6 +48,10 @@ have not been exercised.
 6. `npm run deploy`
 7. Check that it is closed: `curl -i https://<hostname>/api/profiles` without
    logging in must not return 200.
+
+Planning a session parses many Archive responses, and the CPU time that takes
+on Cloudflare has not been measured. If plans fail with a CPU limit error, the
+account's plan is the first thing to check.
 
 `AUTH_MODE` stays `access`. With the Access settings missing or wrong, the API
 answers 500 or 403 and serves nothing; `AUTH_MODE=none` is ignored on any

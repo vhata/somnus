@@ -29,5 +29,7 @@
     "ACCESS_TEAM_DOMAIN": "",
     "ACCESS_AUD": ""
   },
+  // Preview hostnames would serve the page outside Access.
+  "preview_urls": false,
   "observability": { "enabled": true }
 }

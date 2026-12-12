@@ -59,11 +59,21 @@ it("later writes replace earlier ones", async () => {
 it("users do not see each other's history", async () => {
   const store = new Store(env.DB);
   const ann = await store.load("ann@example.com");
+  ann.markSeen("ia:film");
   ann.skip("ia:dull");
   ann.setSerial("ia:book", 1, 60);
   await store.apply("ann@example.com", ann.ops);
 
   const bob = await store.load("bob@example.com");
+  expect(bob.seenAt("ia:film")).toBe(0);
   expect(bob.isSkipped("ia:dull")).toBe(false);
   expect(bob.serial).toBeNull();
+
+  // Bob rejecting his own book must not touch Ann's bookmark.
+  bob.setSerial("ia:bobs_book", 0, 5);
+  bob.skip("ia:bobs_book");
+  await store.apply("bob@example.com", bob.ops);
+  const annAgain = await store.load("ann@example.com");
+  expect(annAgain.serial).toEqual({ group: "ia:book", index: 1, position_s: 60 });
+  expect(annAgain.isSkipped("ia:bobs_book")).toBe(false);
 });

@@ -29,6 +29,7 @@ export interface Source {
 /** An unreachable Archive means "nothing more to offer"; anything else is a bug. */
 function unlessArchiveError(err: unknown): void {
   if (!(err instanceof ArchiveError)) throw err;
+  console.warn("archive unavailable:", err.message);
 }
 
 /**
@@ -187,7 +188,7 @@ export class ArchiveSerial implements Source {
             }),
           );
           // An unknown length is treated as long enough to fill the stage.
-          total += (chapter.duration_s ?? budget_s) - start_s;
+          total += (chapter.duration_s || budget_s) - start_s;
           if (out.length >= this.maxItems || total >= budget_s) break;
         }
         return out;

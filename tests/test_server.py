@@ -50,6 +50,13 @@ def test_progress_and_finish_move_the_bookmark(app: App, state: State) -> None:
     assert state.serial == Serial(BOOK, 1, 0.0)
 
 
+def test_a_late_report_does_not_move_the_bookmark_back(app: App, state: State) -> None:
+    app.start("nearly")
+    app.event("finished", f"{BOOK}#0", 3906.0)
+    app.event("progress", f"{BOOK}#0", 3900.0)  # Sent before, arrived after.
+    assert state.serial == Serial(BOOK, 1, 0.0)
+
+
 def test_progress_on_something_that_is_not_a_book_changes_nothing(app: App, state: State) -> None:
     app.start("buzzy")
     before = state.serial

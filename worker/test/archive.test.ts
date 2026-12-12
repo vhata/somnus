@@ -21,7 +21,11 @@ describe("parseLength", () => {
     [undefined, null],
     ["", null],
     ["n/a", null],
-    ["1e3", null],
+    ["1e3", 1000],
+    [".5", 0.5],
+    ["65: 06", 3906],
+    ["0x10", null],
+    ["1:", null],
   ])("%j -> %j", (value, seconds) => {
     expect(parseLength(value)).toBe(seconds);
   });
@@ -61,6 +65,28 @@ it("audioFiles sort numbers numerically", () => {
     "part1.mp3",
     "part2.mp3",
     "part10.mp3",
+  ]);
+});
+
+it("audioFiles order names exactly as the Python server does", () => {
+  // Each expected order is what somnus.archive.audio_files returns.
+  const sorted = (names: string[]) =>
+    audioFiles({ files: names.map((name) => ({ name, format: "VBR MP3" })) }).map((f) => f.name);
+  expect(sorted(["book_1.mp3", "book_1_part2.mp3", "book_1-2.mp3"])).toEqual([
+    "book_1-2.mp3",
+    "book_1.mp3",
+    "book_1_part2.mp3",
+  ]);
+  expect(sorted(["Dragnet_49.mp3", "Dragnet-49.mp3", "dragnet_50.mp3"])).toEqual([
+    "Dragnet-49.mp3",
+    "Dragnet_49.mp3",
+    "dragnet_50.mp3",
+  ]);
+  expect(sorted(["étude.mp3", "Zebra.mp3", "10.mp3", "9.mp3"])).toEqual([
+    "9.mp3",
+    "10.mp3",
+    "Zebra.mp3",
+    "étude.mp3",
   ]);
 });
 

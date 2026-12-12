@@ -52,6 +52,13 @@ it("skipping a chapter rejects the book for good", () => {
   expect(state.serial).toBeNull();
 });
 
+it("a late report for an earlier chapter does not move the bookmark back", () => {
+  const state = new State({ serial: { group: BOOK, index: 0, position_s: 0 } });
+  applyEvent(state, chapter("finished", 0, 3906));
+  applyEvent(state, chapter("progress", 0, 3900)); // Sent before, arrived after.
+  expect(state.serial).toEqual({ group: BOOK, index: 1, position_s: 0 });
+});
+
 it("a report about some other book does not move the bookmark", () => {
   const state = new State({ serial: { group: "ia:other_book", index: 4, position_s: 1 } });
   applyEvent(state, chapter("finished", 0));
@@ -80,7 +87,8 @@ it.each([
   [{ type: "progress", id: "a#1", group: "a", serial_index: -1 }, "serial_index"],
   [{ type: "progress", id: "a#2", group: "a", serial_index: 1 }, "does not match"],
   [{ type: "progress", id: "a#1", group: "a", serial_index: 1, position_s: "soon" }, "position_s"],
-  [{ type: "progress", id: "a#1", group: "a", serial_index: 1, position_s: null }, undefined],
+  [{ type: "progress", id: "a#1", group: "a", serial_index: 1, position_s: null }, "position_s"],
+  [{ type: "progress", id: "a#1", group: "a", serial_index: 1 }, undefined],
 ])("parseEvent refuses or accepts %j", (body, message) => {
   if (message === undefined) {
     expect(parseEvent(body).position_s).toBe(0);
