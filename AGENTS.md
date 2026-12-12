@@ -4,11 +4,11 @@
 
 This project is run with docket. Read [docket/CONTRACT.md](docket/CONTRACT.md) before any work; it is the authoritative workflow, and this section records only this project's settings. The installer keeps this section current: the text above the list is rewritten on every run, the list keeps the values this project has set, and the section may sit anywhere in this file.
 
-- Queue areas: <`[AREA]`, `[AREA]`, `[TOOLING]`, `[DOCS]`>.
-- Concurrency cap: <N heavy builds or runs at once | none>.
-- Merging and releases: <the user merges unless delegated in the turn | standing delegation>.
-- Optional pieces in force: <review ledger | roadmap queue | stacked PRs | scheduled validation of main | all | none>; name what is in force and what is deferred.
-- Environment: <rules such as "the user runs the dev server">.
+- Queue areas: `[SERVER]`, `[PAGE]`, `[CONTENT]`, `[HOSTING]`, `[TOOLING]`, `[DOCS]`.
+- Concurrency cap: none.
+- Merging and releases: the user merges unless delegated in the turn; deploying to Cloudflare needs the user's go-ahead each time, and anything billable is named and confirmed before it is run.
+- Optional pieces in force: the review ledger is installed and empty until the user asks for a first review; the roadmap queue, stacked PRs and scheduled validation of main are deferred.
+- Environment: never play sound on the user's devices to test anything (use a muted headless browser); `uv` owns `.venv/`; tests never touch the network.
 
 <!-- docket:end -->
 
@@ -16,8 +16,9 @@ This project is run with docket. Read [docket/CONTRACT.md](docket/CONTRACT.md) b
 
 Read `docs/STARTUP.md` before asking setup questions or treating placeholders as
 requirements. Complete the scaffold from the user's product brief and the
-repository, then continue the requested work. This is the repository's local
-workflow; coordinating work or review does not require another workflow package.
+repository, then continue the requested work. Branches, review, queues and
+landing follow `docket/CONTRACT.md`; the agreements below are this project's own
+and apply alongside it.
 
 ## This project: Somnus
 
@@ -32,10 +33,11 @@ locally generated brown noise as the fallback.
 
 Read these first:
 
-- `docs/CHECK-GATE.md` — what the gate runs and what it cannot see.
-- `TODO.md` — open work, and what blocks each item. Before you stop to ask a
-  question, check whether it belongs here instead: write the entry with its
-  `Blocked by:` line and carry on with something in **Ready**.
+- `docs/QUALITY.md`: what the gate runs, where it runs and what it cannot see.
+- `TODO.md`: the staged queue of deferred work, in the format
+  `docket/TODO_GUIDE.md` describes. Before you stop to ask a question, check
+  whether it belongs here instead: write the entry with its `Blocked by:` line
+  under **Waiting** and carry on with something in **Ready for separate work**.
 - `docs/ARCHITECTURE.md` — the layout and every contract between the parts. Read it
   before changing a seam, and update it in the same commit that changes one.
 - `docs/DECISIONS.md` — what was decided and what was deliberately left out. Check the
@@ -59,9 +61,11 @@ Read these first:
   existing repository rules. Publishing, deploying, merging into an existing main
   branch, spending money and destructive operations need explicit authorization
   unless already granted. User instructions override these defaults.
-- **The gate is `make check`.** It must pass before every commit. It runs ruff
-  (format and lint), mypy, a syntax check of the page script and pytest; see
-  `docs/CHECK-GATE.md`.
+- **The gate is `bash scripts/check.sh`.** `make check` is an alias for it. It
+  must pass before every commit. It runs ruff (format and lint), mypy, a syntax
+  check of the page script, pytest and docket's queue and link checks; see
+  `docs/QUALITY.md`. `bash scripts/setup.sh` installs hooks that run the fast
+  checks on commit and the whole gate on push.
 - **Evidence before claims.** Run the check and read its output before saying
   something works. Say plainly what was not verified, especially anything that
   happens in a browser or a speaker: whether playback starts, how the page looks in
